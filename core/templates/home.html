@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ky">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Premium Store | БАД & Косметика</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #00c853;
+            --dark: #121212;
+            --gray: #8e8e93;
+            --light-bg: #f8f9fa;
+            --white: #ffffff;
+            --shadow: 0 10px 30px rgba(0,0,0,0.08);
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            margin: 0; 
+            background-color: var(--light-bg); 
+            color: var(--dark);
+            padding-bottom: 90px;
+        }
+
+        /* Header & Search */
+        .header {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(20px);
+            padding: 15px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo { font-weight: 800; font-size: 22px; letter-spacing: -1px; color: var(--dark); text-decoration: none; }
+        .logo span { color: var(--primary); }
+
+        .search-box {
+            background: #eeeef0;
+            border-radius: 16px;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            transition: 0.3s;
+        }
+        .search-box:focus-within { background: #e2e2e5; box-shadow: 0 0 0 2px var(--primary); }
+        .search-input { border: none; background: transparent; width: 100%; margin-left: 10px; font-size: 16px; outline: none; }
+
+        /* Premium Banner */
+        .hero-slider {
+            margin: 10px 20px;
+            height: 200px;
+            background: linear-gradient(45deg, #1a1a1a, #333);
+            border-radius: 24px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            padding: 30px;
+            color: white;
+        }
+        .hero-content h2 { font-size: 24px; margin: 0; font-weight: 800; }
+        .hero-content p { font-size: 14px; opacity: 0.8; margin: 8px 0 15px; }
+        .hero-btn { 
+            background: var(--primary); 
+            color: white; 
+            border: none; 
+            padding: 10px 20px; 
+            border-radius: 12px; 
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        /* Categories Scroll */
+        .section-header {
+            padding: 20px 20px 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .section-header h3 { font-size: 18px; font-weight: 800; margin: 0; }
+        .view-all { color: var(--primary); text-decoration: none; font-size: 14px; font-weight: 600; }
+
+        .cat-container {
+            display: flex;
+            overflow-x: auto;
+            padding: 10px 20px;
+            gap: 12px;
+        }
+        .cat-container::-webkit-scrollbar { display: none; }
+        
+        /* КАТЕГОРИЯЛАРДЫН БАСКЫЧТАРЫ (ТУУРАЛАНДЫ) */
+        .cat-chip {
+            background: var(--white);
+            padding: 12px 24px;
+            border-radius: 18px;
+            white-space: nowrap;
+            font-size: 14px;
+            font-weight: 600;
+            box-shadow: var(--shadow);
+            border: 1px solid transparent;
+            transition: 0.3s;
+            text-decoration: none;
+            color: var(--dark);
+        }
+        .cat-chip:active { transform: scale(0.95); border-color: var(--primary); }
+
+        /* Product Cards Grid */
+        .products-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            padding: 10px 20px;
+        }
+        .product-card {
+            background: var(--white);
+            border-radius: 24px;
+            padding: 12px;
+            box-shadow: var(--shadow);
+            position: relative;
+            transition: 0.3s;
+            text-decoration: none; /* Ссылка болгондо тексттин асты сызылбашы үчүн */
+            color: inherit;
+        }
+        .product-card:active { transform: translateY(-5px); }
+        
+        .img-wrapper {
+            background: #f3f3f3;
+            border-radius: 18px;
+            height: 160px;
+            overflow: hidden;
+            margin-bottom: 12px;
+        }
+        .img-wrapper img { width: 100%; height: 100%; object-fit: cover; }
+        
+        .p-name { font-size: 14px; font-weight: 600; color: #444; margin: 5px 0; height: 38px; overflow: hidden; }
+        .p-price { font-size: 18px; font-weight: 800; color: var(--dark); }
+        
+        .add-cart-mini {
+            background: var(--dark);
+            color: white;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 12px;
+            float: right;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        /* Bottom Tab Bar (ТУУРАЛАНДЫ) */
+        .bottom-nav {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            background: var(--dark);
+            border-radius: 24px;
+            display: flex;
+            justify-content: space-around;
+            padding: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            z-index: 2000;
+        }
+        .nav-tab { 
+            color: #888; 
+            text-decoration: none; 
+            font-size: 11px; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            gap: 4px;
+        }
+        .nav-tab.active { color: var(--primary); }
+        .nav-icon { font-size: 22px; }
+        
+        .cart-count {
+            position: absolute;
+            top: -5px;
+            right: -10px;
+            background: var(--primary);
+            color: white;
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 10px;
+            border: 2px solid var(--dark);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div class="top-bar">
+            <a href="/" class="logo">ECO<span>MM</span></a>
+            <div style="font-size: 24px;">🔔</div>
+        </div>
+        <div class="search-box">
+            <span>🔍</span>
+            <input type="text" class="search-input" placeholder="Сизге эмне керек?">
+        </div>
+    </div>
+
+    <div class="hero-slider">
+        <div class="hero-content">
+            <h2>Натуралдуу БАДдар</h2>
+            <p>Ден-соолук үчүн эң мыкты тандоо</p>
+            <a href="{% url 'catalog' %}" class="hero-btn">Көрүү</a>
+        </div>
+    </div>
+
+    <div class="section-header">
+        <h3>Категориялар</h3>
+        <a href="{% url 'catalog' %}" class="view-all">Баары</a>
+    </div>
+
+    <div class="cat-container">
+        {% for cat in categories %}
+        <a href="{% url 'catalog' %}?category={{ cat.id }}" class="cat-chip">
+            {{ cat.name }}
+        </a>
+        {% endfor %}
+    </div>
+
+    <div class="section-header">
+        <h3>Жаңы келгендер</h3>
+        <a href="{% url 'catalog' %}" class="view-all">Баары</a>
+    </div>
+
+    <div class="products-grid">
+        {% for product in products %}
+        <div class="product-card">
+            <a href="{% url 'product_detail' product.pk %}" style="text-decoration: none; color: inherit;">
+                <div class="img-wrapper">
+                    {% if product.image %}
+                        <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                    {% else %}
+                        <img src="https://via.placeholder.com/300" alt="no image">
+                    {% endif %}
+                </div>
+                <div class="p-name">{{ product.name }}</div>
+            </a>
+            <div style="margin-top: 10px;">
+                <span class="p-price">{{ product.price }} с</span>
+                <button class="add-cart-mini" onclick="addToCart('{{ product.id }}', '{{ product.name }}', '{{ product.price }}', '{% if product.image %}{{ product.image.url }}{% else %}https://via.placeholder.com/300{% endif %}', this)">🛒</button>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <nav class="bottom-nav">
+        <a href="/" class="nav-tab active">
+            <span class="nav-icon">🏠</span>Башкы
+        </a>
+        <a href="{% url 'catalog' %}" class="nav-tab">
+            <span class="nav-icon">📁</span>Каталог
+        </a>
+        <a href="{% url 'cart' %}" class="nav-tab" style="position: relative;">
+            <span class="nav-icon">🛒</span>Корзина
+            <span class="cart-count">0</span>
+        </a>
+        <a href="/admin/" class="nav-tab">
+            <span class="nav-icon">👤</span>Админ
+        </a>
+    </nav>
+
+    <script>
+        // КОРЗИНАГА КОШУУ ФУНКЦИЯСЫ (СҮРӨТ МЕНЕН)
+        function addToCart(id, name, price, image, btn) {
+            let cart = JSON.parse(localStorage.getItem('cart')) || [];
+            let existingProduct = cart.find(item => item.id === id);
+
+            if (existingProduct) {
+                existingProduct.quantity += 1;
+            } else {
+                // ОБЪЕКТКЕ image ПАРАМЕТРИ КОШУЛДУ
+                cart.push({ id: id, name: name, price: price, image: image, quantity: 1 });
+            }
+
+            localStorage.setItem('cart', JSON.stringify(cart));
+            updateCartCount();
+
+            // ВИЗУАЛДЫК ЭФФЕКТ
+            btn.innerHTML = "✓";
+            btn.style.background = "#00c853";
+            setTimeout(() => {
+                btn.innerHTML = "🛒";
+                btn.style.background = "#121212";
+            }, 1000);
+        }
+
+        // КОРЗИНА САНЫН ЖАҢЫЛОО
+        function updateCartCount() {
+            let cart = JSON.parse(localStorage.getItem('cart')) || [];
+            let total = cart.reduce((sum, item) => sum + item.quantity, 0);
+            document.querySelector('.cart-count').innerHTML = total;
+        }
+
+        // БАРАК ЖҮКТӨЛГӨНДӨ САНДЫ ТЕКШЕРҮҮ
+        document.addEventListener('DOMContentLoaded', updateCartCount);
+    </script>
+</body>
+</html>

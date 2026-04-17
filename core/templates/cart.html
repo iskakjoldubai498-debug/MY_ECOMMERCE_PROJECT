@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ky">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Корзина | Elite Store</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;800&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #00c853; --dark: #121212; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; margin: 0; background: #f8f9fa; padding-bottom: 160px; }
+        
+        .cart-header { padding: 40px 20px; background: white; border-radius: 0 0 35px 35px; text-align: center; box-shadow: 0 4px 20px rgba(0,0,0,0.05); }
+        
+        .cart-item {
+            background: white; border-radius: 20px; padding: 12px; margin: 15px;
+            display: flex; align-items: center; gap: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.03);
+        }
+        .item-img { width: 70px; height: 70px; border-radius: 14px; object-fit: cover; }
+        .item-info { flex: 1; }
+        .item-name { font-weight: 800; font-size: 15px; display: block; margin-bottom: 4px; }
+        .item-price { color: var(--primary); font-weight: 700; }
+        
+        .qty-box { display: flex; align-items: center; gap: 12px; background: #f1f1f1; padding: 6px 12px; border-radius: 12px; }
+        .qty-btn { border: none; background: none; font-size: 18px; font-weight: 800; cursor: pointer; }
+
+        .cart-footer {
+            position: fixed; bottom: 100px; left: 0; right: 0;
+            background: white; padding: 20px; border-radius: 30px 30px 0 0;
+            box-shadow: 0 -10px 30px rgba(0,0,0,0.05);
+        }
+        .btn-order {
+            background: var(--primary); color: white; border: none;
+            padding: 18px; border-radius: 20px; font-weight: 800; width: 100%; font-size: 16px;
+        }
+
+        .nav-bottom {
+            position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+            width: 90%; background: var(--dark); height: 70px; border-radius: 25px;
+            display: flex; justify-content: space-around; align-items: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="cart-header">
+        <h1 style="margin:0; font-size: 24px; font-weight: 800;">Корзина</h1>
+    </div>
+
+    <div id="cart-list"></div>
+
+    <div id="footer-ui" class="cart-footer" style="display:none;">
+        <div style="display:flex; justify-content:space-between; margin-bottom:15px; font-weight:800; font-size:18px;">
+            <span>Жалпы сумма:</span>
+            <span id="total-sum">0 с</span>
+        </div>
+        <button class="btn-order" onclick="sendWhatsApp()">Заказ берүү (WhatsApp)</button>
+    </div>
+
+    <nav class="nav-bottom">
+        <a href="/" style="text-decoration:none; font-size:24px;">🏠</a>
+        <a href="/catalog/" style="text-decoration:none; font-size:24px;">📁</a>
+        <a href="/cart/" style="text-decoration:none; font-size:24px;">🛒</a>
+    </nav>
+
+    <script>
+        function renderCart() {
+            let cart = JSON.parse(localStorage.getItem('cart')) || [];
+            let list = document.getElementById('cart-list');
+            let footer = document.getElementById('footer-ui');
+            
+            if(cart.length === 0) {
+                list.innerHTML = `<div style="text-align:center; padding:50px; color:#888;"><h2>Бош</h2><a href="/catalog/">Каталогго өтүү</a></div>`;
+                footer.style.display = 'none';
+                return;
+            }
+
+            footer.style.display = 'block';
+            let total = 0;
+            list.innerHTML = cart.map(item => {
+                total += item.price * item.quantity;
+                return `
+                <div class="cart-item">
+                    <img src="${item.image}" class="item-img">
+                    <div class="item-info">
+                        <span class="item-name">${item.name}</span>
+                        <span class="item-price">${item.price} с</span>
+                    </div>
+                    <div class="qty-box">
+                        <button class="qty-btn" onclick="updateQty('${item.id}', -1)">-</button>
+                        <span>${item.quantity}</span>
+                        <button class="qty-btn" onclick="updateQty('${item.id}', 1)">+</button>
+                    </div>
+                </div>`;
+            }).join('');
+            document.getElementById('total-sum').innerText = total + ' с';
+        }
+
+        function updateQty(id, change) {
+            let cart = JSON.parse(localStorage.getItem('cart')) || [];
+            let item = cart.find(i => i.id === id);
+            if(item) {
+                item.quantity += change;
+                if(item.quantity <= 0) cart = cart.filter(i => i.id !== id);
+            }
+            localStorage.setItem('cart', JSON.stringify(cart));
+            renderCart();
+        }
+
+        function sendWhatsApp() {
+            let cart = JSON.parse(localStorage.getItem('cart')) || [];
+            let text = "Жаңы заказ:\n";
+            let total = 0;
+            cart.forEach(i => {
+                text += `- ${i.name} (${i.quantity} шт) = ${i.price * i.quantity}с\n`;
+                total += i.price * i.quantity;
+            });
+            text += `\nЖалпы: ${total} сом`;
+            window.open(`https://wa.me/996700000000?text=${encodeURIComponent(text)}`);
+        }
+
+        document.addEventListener('DOMContentLoaded', renderCart);
+    </script>
+</body>
+</html>

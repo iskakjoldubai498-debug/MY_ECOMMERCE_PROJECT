@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ky">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Каталог | Elite Vitality</title>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root { --accent: #2ecc71; --dark: #1a1a1a; --bg: #fcfcfd; }
+        body { font-family: 'Manrope', sans-serif; margin: 0; background: var(--bg); padding-bottom: 100px; }
+
+        /* Header */
+        .catalog-header {
+            padding: 30px 20px;
+            background: white;
+            border-radius: 0 0 30px 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+        }
+        .catalog-header h1 { margin: 0; font-size: 28px; font-weight: 800; }
+
+        /* Фильтрлер (Категориялар) */
+        .filter-scroll {
+            display: flex;
+            overflow-x: auto;
+            padding: 20px;
+            gap: 12px;
+            scrollbar-width: none;
+        }
+        .filter-btn {
+            background: white;
+            border: 1px solid #eee;
+            padding: 12px 20px;
+            border-radius: 16px;
+            font-weight: 600;
+            text-decoration: none;
+            color: var(--dark);
+            transition: 0.3s;
+            white-space: nowrap;
+        }
+        .filter-btn.active {
+            background: var(--dark);
+            color: white;
+            border-color: var(--dark);
+        }
+
+        /* Товарлардын тизмеси */
+        .catalog-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            padding: 0 20px;
+        }
+        .item-card {
+            background: white;
+            border-radius: 24px;
+            padding: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+            position: relative;
+        }
+        .item-img {
+            width: 100%;
+            height: 160px;
+            background: #f9f9f9;
+            border-radius: 18px;
+            overflow: hidden;
+        }
+        .item-img img { width: 100%; height: 100%; object-fit: contain; }
+
+        .item-info { padding: 10px 5px; }
+        .item-name { font-size: 14px; font-weight: 600; height: 38px; overflow: hidden; margin-bottom: 8px; }
+        .item-price { font-weight: 800; font-size: 18px; color: var(--dark); }
+
+        .buy-btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            float: right;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        /* Төмөнкү меню */
+        .bottom-nav {
+            position: fixed; bottom: 25px; left: 50%; transform: translateX(-50%);
+            width: 90%; background: #121212; height: 70px; border-radius: 25px;
+            display: flex; justify-content: space-around; align-items: center; z-index: 1000;
+        }
+        .nav-link { color: #777; text-decoration: none; font-size: 24px; }
+        .nav-link.active { color: var(--accent); }
+    </style>
+</head>
+<body>
+
+    <div class="catalog-header">
+        <h1>Каталог</h1>
+        <p style="color: #777; margin: 5px 0 0;">Бүгүнкү тандооңуз</p>
+    </div>
+
+    <div class="filter-scroll">
+        <a href="/catalog/" class="filter-btn {% if not active_category %}active{% endif %}">Баары</a>
+        {% for cat in categories %}
+        <a href="?category={{ cat.id }}" class="filter-btn {% if active_category == cat.id|stringformat:'i' %}active{% endif %}">
+            {{ cat.name }}
+        </a>
+        {% endfor %}
+    </div>
+
+    <div class="catalog-grid">
+        {% for product in products %}
+        <div class="item-card">
+            <div class="item-img">
+                {% if product.image %}
+                    <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                {% else %}
+                    <img src="https://via.placeholder.com/200" alt="no image">
+                {% endif %}
+            </div>
+            <div class="item-info">
+                <div class="item-name">{{ product.name }}</div>
+                <div>
+                    <span class="item-price">{{ product.price }} с</span>
+                    <button class="buy-btn">+</button>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div style="grid-column: span 2; text-align: center; padding: 50px; color: #777;">
+            Бул категорияда товар табылган жок.
+        </div>
+        {% endfor %}
+    </div>
+
+    <nav class="bottom-nav">
+        <a href="/" class="nav-link">🏠</a>
+        <a href="/catalog/" class="nav-link active">📂</a>
+        <a href="/cart/" class="nav-link">🛒</a>
+        <a href="/admin/" class="nav-link">👤</a>
+    </nav>
+
+</body>
+</html>
